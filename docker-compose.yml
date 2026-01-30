@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # Outer container - Ubuntu 22.04 with Docker daemon
+  outer-container:
+    build:
+      context: .
+      dockerfile: Dockerfile.outer
+    privileged: true
+    container_name: ubuntu22-dind
+    hostname: ubuntu22-outer
+    volumes:
+      - docker-storage:/var/lib/docker
+      - ./workspace:/workspace/shared
+    stdin_open: true
+    tty: true
+    networks:
+      - dind-network
+    environment:
+      - AUTO_START_INNER=false  # Set to false for manual control
+      - INNER_CONTAINER_NAME=ros2-gazebo-inner
+    ports:
+      - "8080:8080"  # Optional: for any web services
+
+volumes:
+  docker-storage:
+
+networks:
+  dind-network:
+    driver: bridge
